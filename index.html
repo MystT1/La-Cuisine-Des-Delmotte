@@ -126,6 +126,11 @@
             padding-left: 25px; margin-top: 30px; line-height: 1.8;
         }
 
+        .mode-badge {
+            display: inline-block; border: 1px solid var(--rose-gold); color: var(--rose-gold);
+            border-radius: 15px; padding: 2px 10px; font-size: 0.7rem; font-weight: bold; margin: 2px;
+        }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -142,11 +147,18 @@
         <section class="container text-center py-4">
             <input type="text" id="searchInput" class="form-control search-box mb-4" placeholder="Rechercher (pâte, poulet, chocolat...)" onkeyup="runFilter()">
             
-            <ul class="nav nav-pills justify-content-center mb-4">
+            <ul class="nav nav-pills justify-content-center mb-4" id="catNav">
                 <li class="nav-item"><button class="nav-link active" onclick="setCat('all', this)">TOUT</button></li>
                 <li class="nav-item"><button class="nav-link" onclick="setCat('entree', this)">ENTRÉES</button></li>
                 <li class="nav-item"><button class="nav-link" onclick="setCat('plat', this)">PLATS</button></li>
                 <li class="nav-item"><button class="nav-link" onclick="setCat('dessert', this)">DESSERTS</button></li>
+            </ul>
+
+            <p class="fw-bold mb-1" style="color:var(--rose-gold)">MODE DE CUISSON</p>
+            <ul class="nav nav-pills justify-content-center mb-4" id="modeNav">
+                <li class="nav-item"><button class="nav-link active" onclick="setMode('all', this)">TOUS</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="setMode('four', this)">🔥 AU FOUR</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="setMode('airfryer', this)">💨 AIRFRYER</button></li>
             </ul>
         </section>
 
@@ -166,13 +178,16 @@
         // BASE DE DONNÉES AVEC PROPRIÉTÉ IMAGE AJOUTÉE
         const recipes = [
             { id: 1, cat: 'dessert', image: 'assets/image/crepe-cidre.jpg', title: 'Crêpe au Cidre', desc: 'Crêpe au cidre format familiale.', steps: '1. Casser les oeufs dans un récipient.\n2. Ajouter le lait avec les oeufs.\n3. Ajouter du sucre vanillé. \n4. Ajouter 3 pincées de sel. \n5. Ajouter le cidre. \n6. Faire fondre le beurre puis le verser. \n7. Ajouter la farine. \n8. Mixer le tout et laisser reposer 2h au frais.', ing: '75 cl de Cidre, oeuf, 1.5L de lait, sel, 60g de beurre, 600g de farine, 3 sachets de sucre vanillé ' },
-            { id: 2, cat: 'entree', image: 'https://picsum.photos/id/1080/400/300', title: 'Toast au Chèvre', desc: 'Chèvre fondant et miel sur pain grillé.', steps: '1. Grillez le pain.\n2. Posez le fromage et un filet de miel.\n3. Enfournez 5 min à 200°C.', ing: 'chevre, miel, pain' },
+            { id: 2, cat: 'entree', mode: ['four'], image: 'https://picsum.photos/id/1080/400/300', title: 'Toast au Chèvre', desc: 'Chèvre fondant et miel sur pain grillé.', steps: '1. Grillez le pain.\n2. Posez le fromage et un filet de miel.\n3. Enfournez 5 min à 200°C.', ing: 'chevre, miel, pain' },
             { id: 3, cat: 'plat', image: 'https://picsum.photos/id/331/400/300', title: 'Soupe de Potiron', desc: 'Le réconfort absolu de l\'automne.', steps: '1. Cuisez le potiron avec un oignon.\n2. Mixez avec une touche de crème liquide.', ing: 'potiron, creme, oignon' },
-            { id: 4, cat: 'dessert', image: 'assets/image/crepe-cidre.jpg', title: 'Gâteau au chocolat', desc: 'Gâteau au chocolat pour 8 personnes.', steps: '1. Fondre le chocolat avec du beurre dans un récipient.\n2. Ajouter la crème liquide.\n3. Blanchir les oeufs avec du sucre dans un autre récipient. \n4. Ajouter la vanille. \n5. Mélanger les deux récipients ensemble puis mélanger. \n6. Ajouter la farine et mélanger. \n7. Cuire de 15 à 18min pour un coulant. \n8. Cuire de 20 à 25min pour un fondant. \n9. Cuire de 25 à 30min pour un moelleux', ing: '200g de chocolat, 50g de beurre, 10cl de crème liquide, 4 oeufs, 100g de sucre, 1 cuillère à soupe d\'arôme vanille ' },
-            { id: 5, cat: 'dessert', image: 'https://picsum.photos/id/292/400/300', title: 'Gâteau qui pleure', desc: 'Gâteau au chocolat imbibé, chantilly et ganache pour 4 personnes.', steps: '1. Beurrer un petit moule rond (16 à 18cm) qui rentre dans l\'airfryer et mettre du papier cuisson au fond.\n2. Mettre 250g de crème liquide très froide au frigo. Préchauffer l\'airfryer à 160°C.\n3. Dans un saladier, fouetter 2 oeufs avec 100g de sucre et le demi sachet de sucre vanillé jusqu\'à ce que ça blanchisse et mousse.\n4. Ajouter 80g d\'huile puis 120g de lait et mélanger.\n5. Ajouter 120g de farine, 20g de cacao et la levure. Mélanger à la spatule jusqu\'à ce que ce soit lisse.\n6. Verser dans le moule et cuire 25 à 30min à 160°C. Vérifier avec un couteau : il doit ressortir propre. Laisser refroidir.\n7. Chauffer 120g de lait avec 1 cuillère à soupe de cacao dans une casserole sans faire bouillir.\n8. Piquer le gâteau avec une fourchette puis verser le lait chocolaté petit à petit.\n9. Fouetter les 250g de crème très froide avec le sucre glace jusqu\'à ce qu\'elle tienne, puis l\'étaler sur le gâteau avec le dos d\'une cuillère.\n10. Verser 140g de crème chaude sur 100g de chocolat noir, attendre 1min puis mélanger doucement. Laisser tiédir.\n11. Verser la ganache tiède sur la chantilly et la laisser couler sur les bords.\n12. Laisser reposer 2h au frais.', ing: '2 oeufs, 100g de sucre, ½ sachet de sucre vanillé, 80g d\'huile de tournesol, 120g de lait pour la pâte, 120g de lait pour imbiber, 120g de farine, 20g de cacao en poudre, 1 cuillère à soupe de cacao en poudre, 1 cuillère à café de levure chimique, 250g de crème liquide très froide, 140g de crème liquide, 1 cuillère à soupe de sucre glace, 100g de chocolat noir ' },
+            { id: 4, cat: 'dessert', mode: ['four'], image: 'assets/image/crepe-cidre.jpg', title: 'Gâteau au chocolat', desc: 'Gâteau au chocolat pour 8 personnes.', steps: '1. Fondre le chocolat avec du beurre dans un récipient.\n2. Ajouter la crème liquide.\n3. Blanchir les oeufs avec du sucre dans un autre récipient. \n4. Ajouter la vanille. \n5. Mélanger les deux récipients ensemble puis mélanger. \n6. Ajouter la farine et mélanger. \n7. Cuire de 15 à 18min pour un coulant. \n8. Cuire de 20 à 25min pour un fondant. \n9. Cuire de 25 à 30min pour un moelleux', ing: '200g de chocolat, 50g de beurre, 10cl de crème liquide, 4 oeufs, 100g de sucre, 1 cuillère à soupe d\'arôme vanille ' },
+            { id: 5, cat: 'dessert', mode: ['airfryer'], image: 'https://picsum.photos/id/292/400/300', title: 'Gâteau qui pleure (airfryer)', desc: 'Gâteau au chocolat imbibé, chantilly et ganache pour 4 personnes.', steps: '1. Beurrer le moule et mettre du papier cuisson au fond.\n2. Mettre la crème de la chantilly au frigo et préchauffer l\'airfryer à 160°C.\n3. Blanchir les oeufs avec le sucre et le sucre vanillé dans un saladier.\n4. Ajouter l\'huile puis le lait pour la pâte.\n5. Ajouter la farine, le cacao pour la pâte et la levure puis mélanger.\n6. Verser dans le moule et cuire 25 à 30min. Laisser refroidir.\n7. Chauffer le lait pour imbiber avec le cacao pour le lait.\n8. Piquer le gâteau à la fourchette puis verser le lait chocolaté dessus.\n9. Fouetter la crème de la chantilly avec le sucre glace puis l\'étaler sur le gâteau.\n10. Verser la crème de la ganache chaude sur le chocolat noir et mélanger.\n11. Verser la ganache sur la chantilly.\n12. Laisser reposer 2h au frais.', ing: '2 oeufs, 100g de sucre, ½ sachet de sucre vanillé, 80g d\'huile de tournesol, 120g de lait pour la pâte, 120g de farine, 20g de cacao pour la pâte, 1 cuillère à café de levure chimique, 120g de lait pour imbiber, 1 cuillère à soupe de cacao pour le lait, 250g de crème liquide très froide pour la chantilly, 1 cuillère à soupe de sucre glace, 140g de crème liquide pour la ganache, 100g de chocolat noir ' },
+            { id: 6, cat: 'dessert', mode: ['four'], image: 'https://picsum.photos/id/292/400/300', title: 'Gâteau qui pleure (four)', desc: 'Gâteau au chocolat imbibé, chantilly et ganache pour 4 personnes.', steps: '1. Beurrer le moule et mettre du papier cuisson au fond.\n2. Mettre la crème de la chantilly au frigo et préchauffer le four à 180°C.\n3. Blanchir les oeufs avec le sucre et le sucre vanillé dans un saladier.\n4. Ajouter l\'huile puis le lait pour la pâte.\n5. Ajouter la farine, le cacao pour la pâte et la levure puis mélanger.\n6. Verser dans le moule et cuire 25 à 30min. Laisser refroidir.\n7. Chauffer le lait pour imbiber avec le cacao pour le lait.\n8. Piquer le gâteau à la fourchette puis verser le lait chocolaté dessus.\n9. Fouetter la crème de la chantilly avec le sucre glace puis l\'étaler sur le gâteau.\n10. Verser la crème de la ganache chaude sur le chocolat noir et mélanger.\n11. Verser la ganache sur la chantilly.\n12. Laisser reposer 2h au frais.', ing: '2 oeufs, 100g de sucre, ½ sachet de sucre vanillé, 80g d\'huile de tournesol, 120g de lait pour la pâte, 120g de farine, 20g de cacao pour la pâte, 1 cuillère à café de levure chimique, 120g de lait pour imbiber, 1 cuillère à soupe de cacao pour le lait, 250g de crème liquide très froide pour la chantilly, 1 cuillère à soupe de sucre glace, 140g de crème liquide pour la ganache, 100g de chocolat noir ' },
+            { id: 7, cat: 'dessert', mode: ['four', 'airfryer'], image: 'https://picsum.photos/id/312/400/300', title: 'Forêt noire (Cyril Lignac)', desc: 'Forêt noire façon trifle en verrines, sans poche à douille.', steps: '1. Préchauffer le four à 210°C (ou l\'airfryer à 180°C) et beurrer la plaque avec un pinceau.\n2. Fouetter les jaunes, les oeufs entiers et le sucre du biscuit dans un saladier jusqu\'à ce que ça mousse.\n3. Ajouter la farine et le cacao puis mélanger délicatement.\n4. Monter les blancs avec le sucre des blancs puis les mélanger délicatement à la pâte.\n5. Étaler la pâte sur la plaque et cuire 5min. Laisser refroidir le biscuit.\n6. Dans une casserole, cuire les cerises avec leur sirop, le kirsch et le bâton de cannelle pendant quelques minutes.\n7. Égoutter les cerises puis faire réduire le jus avec la fécule de maïs.\n8. Fouetter la crème bien froide avec le sucre glace et la vanille jusqu\'à ce qu\'elle soit ferme.\n9. Râper le chocolat noir à l\'économe sur une assiette froide.\n10. Dans chaque verrine, mettre des morceaux de biscuit, arroser de sirop, ajouter la crème puis les cerises. Répéter les couches et finir par des cerises.\n11. Décorer avec les copeaux de chocolat et servir.', ing: '2 jaunes d\'oeufs, 3 oeufs entiers, 4 blancs d\'oeufs, 135g de sucre pour le biscuit, 85g de sucre pour les blancs, 85g de farine, 25g de cacao en poudre, 40g de chocolat noir, 5g de beurre, 25cl de crème liquide bien froide, 10g de sucre glace, 1 pincée de poudre de vanille, 1 cuillère à café de fécule de maïs, 1 bocal de cerises au sirop (300g), 1 bâton de cannelle, 1 trait de kirsch (facultatif) ' },
         ];
 
         let currentCat = 'all';
+        let currentMode = 'all';
 
         // Fonction pour nettoyer les accents
         function clean(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
@@ -182,16 +197,30 @@
             const filtered = recipes.filter(r => {
                 const matchCat = (currentCat === 'all' || r.cat === currentCat);
                 const matchSearch = clean(r.title).includes(query) || clean(r.ing).includes(query);
-                return matchCat && matchSearch;
+                const matchMode = (currentMode === 'all' || (r.mode && r.mode.includes(currentMode)));
+                return matchCat && matchSearch && matchMode;
             });
             render(filtered);
         }
 
         function setCat(cat, btn) {
             currentCat = cat;
-            document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#catNav .nav-link').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             runFilter();
+        }
+
+        // FILTRE PAR MODE DE CUISSON (FOUR / AIRFRYER)
+        function setMode(mode, btn) {
+            currentMode = mode;
+            document.querySelectorAll('#modeNav .nav-link').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            runFilter();
+        }
+
+        // BADGES FOUR / AIRFRYER
+        function modeLabel(r) {
+            return (r.mode || []).map(m => `<span class="mode-badge">${m === 'four' ? '🔥 FOUR' : '💨 AIRFRYER'}</span>`).join('');
         }
 
         // FONCTION DE RENDU DES CARTES (MODIFIÉE POUR INCLURE <img>)
@@ -209,6 +238,7 @@
                             <div>
                                 <h5 class="card-title-custom">${r.title}</h5>
                                 <p class="small text-muted"><em>${r.desc}</em></p>
+                                <div>${modeLabel(r)}</div>
                             </div>
                             <button class="btn-action">Voir la recette</button>
                         </div>
@@ -225,7 +255,8 @@
             document.getElementById('details-content').innerHTML = `
                 <img src="${r.image}" class="detail-img" alt="${r.title}">
                 <h1 class="fw-bold" style="color:var(--rose-gold)">${r.title}</h1>
-                <p class="lead text-muted mb-4">"${r.desc}"</p>
+                <p class="lead text-muted mb-3">"${r.desc}"</p>
+                <div class="mb-4">${modeLabel(r)}</div>
                 <h5 class="fw-bold" style="color:var(--rose-gold)">🛒 INGRÉDIENTS</h5>
                 <div class="mb-4">${r.ing.split(',').map(i => `<span class="ing-badge">${i.trim().toUpperCase()}</span>`).join('')}</div>
                 <div class="preparation-box">
@@ -243,6 +274,3 @@
 
         // Lancement initial
         render(recipes);
-    </script>
-</body>
-</html>
