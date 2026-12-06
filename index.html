@@ -134,7 +134,7 @@
         }
         .mode-btn {
             border: 0; background: transparent; color: var(--rose-gold); font-weight: bold;
-            font-size: 0.85rem; padding: 7px 20px; border-radius: 50px; cursor: pointer; transition: 0.2s;
+            font-size: 0.85rem; padding: 7px 16px; border-radius: 50px; cursor: pointer; transition: 0.2s;
         }
         .mode-btn.active { background: var(--rose-gradient); color: white; }
 
@@ -160,12 +160,14 @@
         <section class="container text-center py-4">
             <input type="text" id="searchInput" class="form-control search-box mb-4" placeholder="Rechercher (pâte, poulet, chocolat...)" onkeyup="runFilter()">
             
-            <ul class="nav nav-pills justify-content-center mb-4" id="catNav">
-                <li class="nav-item"><button class="nav-link active" onclick="setCat('all', this)">TOUT</button></li>
-                <li class="nav-item"><button class="nav-link" onclick="setCat('entree', this)">ENTRÉES</button></li>
-                <li class="nav-item"><button class="nav-link" onclick="setCat('plat', this)">PLATS</button></li>
-                <li class="nav-item"><button class="nav-link" onclick="setCat('dessert', this)">DESSERTS</button></li>
-            </ul>
+            <div class="mode-title">Catégorie</div>
+            <div class="mode-switch" id="catNav">
+                <button class="mode-btn active" onclick="setCat('all', this)">Tout</button>
+                <button class="mode-btn" onclick="setCat('entree', this)">Entrées</button>
+                <button class="mode-btn" onclick="setCat('plat', this)">Plats</button>
+                <button class="mode-btn" onclick="setCat('dessert', this)">Desserts</button>
+            </div>
+            <br>
 
             <div class="mode-title">Mode de cuisson</div>
             <div class="mode-switch" id="modeNav">
@@ -306,7 +308,7 @@
 
         function setCat(cat, btn) {
             currentCat = cat;
-            document.querySelectorAll('#catNav .nav-link').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#catNav .mode-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             runFilter();
         }
